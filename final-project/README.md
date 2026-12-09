@@ -47,7 +47,7 @@ An overhead recording can show piano key motion even when its audio is muted or 
 
 The reproducible starting configuration requests **18 training, 4 validation, and 4 test recordings** from PianoVAM v1.2, using its corrected recording splits. These are *configured counts*, not a claim that data has already been downloaded. Each recording stays in one split. The default samples three excerpts totaling 60 seconds at 16 frames per second; these excerpts do not represent every frame of the complete recording. Keyboard coordinates rectify the video, and each sampled frame yields 88 grayscale key crops of 32 × 24 pixels. Ground-truth pressed states use annotated onsets and physical `key_offset` times; more than one key may be active. Training sampling includes press transitions and reduces the overwhelming number of idle negative keys. Validation and test inference process their retained frames without this negative-key sampling.
 
-The Colab notebook writes prepared arrays and model outputs to Google Drive. Dataset videos and trained weights are excluded from the source repository. Pitch coverage must be checked after data preparation; unrepresented test pitches must be reported.
+The standalone Colab notebook contains preparation, model definitions, sanity checks, training, held-out evaluation, result tables and plots, and ONNX verification in its cells. It writes prepared arrays and model outputs to Google Drive. Dataset videos and trained weights are excluded from the source repository. Pitch coverage must be checked after data preparation; unrepresented test pitches must be reported.
 
 ### Architecture and decoding
 
@@ -101,12 +101,12 @@ The current deliverables are an Android source application, an automated debug A
 
 The source and notebook are in the [private implementation repository](https://github.com/NightsProject/pianio-vision). Access to it is required for the following steps.
 
-1. Download that repository and open `colab/Train_PianoVision_T4.ipynb` in Google Colab. Choose **Runtime → Change runtime type → T4 GPU**, upload the repository ZIP when requested, and run the notebook cells. The notebook stores prepared data under `MyDrive/PianoVision/data` and models and `metrics.json` under `MyDrive/PianoVision/models`.
+1. Open `colab/Train_PianoVision_T4.ipynb` directly in Google Colab. Choose **Runtime → Change runtime type → T4 GPU** and run the cells from top to bottom. The notebook needs no repository ZIP or separate training code. It stores prepared data under `MyDrive/PianoVision/data` and models, `metrics.json`, and loss curves under `MyDrive/PianoVision/models`.
 2. For Android, either install the debug APK from that repository's [Releases](https://github.com/NightsProject/pianio-vision/releases) or open `android/` with Android Studio, JDK 17, and Android SDK 35, then build the `app` module. The minimum app version is Android 8.
 3. Import `keynet_3.onnx` in **Models** and optionally import `keynet_3.json` in **Settings** for its thresholds. Models can be selected, renamed, replaced, and deleted. No trained model is bundled with the APK.
 4. Frame the whole keyboard in a fixed landscape overhead view; calibrate its four corners if needed. Use **Live camera** or **Choose silent video → Transcribe video**. Review the piano roll and export JSON or MusicXML after recording/transcription.
 
-The private repository's CI runs Python checks and builds an Android debug APK on pushes. A debug APK is intended for testing, not store distribution.
+The private repository's CI validates notebook syntax and builds an Android debug APK on pushes. The notebook's sanity checks and dataset evaluation run in Colab. A debug APK is intended for testing, not store distribution.
 
 ## References
 
