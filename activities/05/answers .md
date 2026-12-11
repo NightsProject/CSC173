@@ -164,7 +164,7 @@ Answer: 90% it goes as intended; the other 10% it slips to a neighbouring square
 
 - D1. Greedy policy: s₁ → Left · s₂ → Right · s₃ → tie (either) · s₄ → Left. the state 3 is the tie
 - D2. Grid world 100×100: 10,000 states × 4 actions = 40,000 Q-values (156.3 KB as 32-bit floats).
-Screen of 84×84 grey pixels (256 levels): 2567056 = ≈ 10^16,992 possible states. 
+Screen of 84×84 grey pixels (256 levels): 256^7056 = ≈ 10^16,992 possible states. 
 - D3. The policy network outputs probabilities while the Value network outputs a value
 - D4. PPO, DDPG and SAC
 
