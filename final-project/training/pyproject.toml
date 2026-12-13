@@ -1,0 +1,47 @@
+[project]
+name = "pianovision-local-training"
+version = "0.1.0"
+description = "Full-keyboard Piano Vision training from a prepared local cache"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "numpy>=1.26,<3",
+    "onnx>=1.16,<2",
+    "onnxscript>=0.3,<1",
+    "onnxruntime>=1.20,<1.21",
+    "pandas>=2,<3",
+    "matplotlib>=3.7,<4",
+]
+
+[project.optional-dependencies]
+cpu = ["torch>=2.6,<2.8", "torchvision>=0.21,<0.23"]
+cu126 = ["torch>=2.6,<2.8", "torchvision>=0.21,<0.23"]
+prepare = [
+    "opencv-python-headless>=4.9,<5",
+    "ijson>=3.2,<4",
+    "requests>=2.31,<3",
+    "huggingface-hub>=0.29,<2",
+]
+
+[tool.uv]
+package = false
+conflicts = [[{ extra = "cpu" }, { extra = "cu126" }]]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cu126" },
+]
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cu126" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
