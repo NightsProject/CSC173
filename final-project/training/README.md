@@ -1,5 +1,8 @@
 # Train Piano Vision locally
 
+For the code-level explanation of every stage, its purpose, data shapes,
+evaluation rules, and troubleshooting, read the [complete training guide](TRAINING_GUIDE.md).
+
 This pipeline reads **only** the prepared cache and current `manifest.json` from
 `PianoVision/data/`. It does not fetch videos, TSV labels, or metadata. Prepare
 those with [`scripts/prepare_dataset.py`](../scripts/prepare_dataset.py) first.
@@ -71,7 +74,7 @@ frame. It keeps visual press evidence and caps far-key probabilities when a
 hand is present; when landmarks are missing, the image path remains active.
 Compare its **test onset F1 and recall** with the visual baseline before using
 `keynet_hands_3.onnx` and `keynet_hands_3.json` in Android. The app runs
-MediaPipe on live camera or screen frames and supplies the same 89 hints.
+MediaPipe on live camera frames and supplies the same 89 hints.
 MediaPipe detection adds per-frame cost, so compare the app's analysis FPS.
 The standalone Colab notebook continues to use its own visual baseline.
 
