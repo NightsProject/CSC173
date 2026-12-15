@@ -1,0 +1,46 @@
+name: Build Piano Vision APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'final-project/android/**'
+      - '.github/workflows/piano-vision-android.yml'
+  pull_request:
+    paths:
+      - 'final-project/android/**'
+      - '.github/workflows/piano-vision-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: final-project/android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Test and build APKs
+        run: gradle :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease --stacktrace --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: piano-vision-debug-apk
+          path: final-project/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: piano-vision-release-test-apk
+          path: final-project/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
