@@ -80,7 +80,7 @@ The build downloads `hand_landmarker.task` into app assets and verifies its pinn
 - `android/app/build/outputs/apk/debug/app-debug.apk`
 - `android/app/build/outputs/apk/release/app-release.apk`
 
-The project can be built and tested locally with Gradle. APKs built with a debug key are for testing, not store publication. A different signing key may require uninstalling the earlier APK before installation, which removes its app-private saved models.
+The [APK build workflow](../../.github/workflows/piano-vision-android.yml) runs the Android unit tests and builds both APK variants when the Android project or workflow changes in a pull request or on `main`. You can also start it manually from GitHub Actions. Open the workflow run and download the `piano-vision-debug-apk` or `piano-vision-release-test-apk` artifact. The release-mode APK uses the CI debug signing key; both variants are for testing, not store publication. A different signing key may require uninstalling the earlier APK before installation, which removes its app-private saved models.
 
 The only Android runtime permission is camera. Saved ONNX models remain in app-private storage. MusicXML, raw note JSON, and performance reports are written to locations chosen through Android's document picker. There is no audio permission or upload path.
 
