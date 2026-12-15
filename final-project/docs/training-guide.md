@@ -1,6 +1,6 @@
 # Piano Vision training pipeline: code and rationale
 
-This guide explains the **local `uv` pipeline as implemented in this repository**. It follows a recording from PianoVAM source files to a prepared cache, PyTorch training, event-based evaluation, ONNX export, and Android import. For short commands see the [training quick start](training.md).
+This guide explains the **local `uv` pipeline as implemented in this repository**. It follows a recording from PianoVAM source files to a prepared cache, PyTorch training, event-based evaluation, ONNX export, and Android import. The [project README](../README.md) gives the short commands; this guide covers the full workflow.
 
 ## 1. What is being learned?
 

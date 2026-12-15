@@ -5,7 +5,7 @@
 
 Piano Vision transcribes a silent overhead view of an **88-key A0–C8 keyboard**. The Android app uses the live rear camera, aligns the keyboard, highlights detected keys, shows hand skeletons and a left/right/unknown note timeline, records note events, and exports raw JSON or an editable MusicXML score. It does not use the microphone, import video, or capture the screen.
 
-[Project proposal](docs/proposal.md) · [Progress and results](docs/progress.md) · [Android guide](docs/android.md) · [Training guide](docs/training-guide.md)
+[Project proposal](proposal.md) · [Progress and results](progress.md) · [Android guide](docs/android.md) · [Training guide](docs/training-guide.md)
 
 ## What is implemented
 
@@ -28,7 +28,7 @@ uv run --project training --extra prepare python scripts/prepare_dataset.py \
 
 The command above is an example subset. Omit a split count to select all standard recordings for that split, and omit `--seconds` to process whole recordings. Use `--mode sources` to download only source MP4, TSV, metadata, and optional hand landmarks. `--mode cache` prepares `PianoVision/data/manifest.json` and per-recording arrays; it reuses matching source files and caches. Run `--repair-existing --hands` to check and rebuild incomplete selected recordings without downloading valid sources again.
 
-See the [training quick start](docs/training.md) for cache structure, CPU setup, and resume behavior.
+See the [training guide](docs/training-guide.md) for cache structure, CPU setup, and resume behavior.
 
 ## Train and export
 
@@ -54,6 +54,6 @@ The app shows **camera**, **hand**, and **completed processing** FPS separately;
 
 [Watch the 2 min 27 s Android live-camera recording](https://drive.google.com/file/d/1VVebMFJetGteDB_Yo2DiW9zm1OqLzs1I/view?usp=drivesdk). It shows calibration, two hand skeletons, key highlights, recording, and the note timeline. The separate [offline replay instructions](docs/demo.md) explain how to render a PianoVAM clip without the app.
 
-On the selected 60-second-per-recording cache, the **three-frame hand-guided** model reached **0.734 held-out test onset F1** at ±100 ms; the **single-frame visual** model reached **0.726**. These are offline results with validation-selected thresholds and are not measurements of on-device note accuracy. The complete four-model comparison, pitch coverage, and evaluation limits are in [progress.md](docs/progress.md). Android hand and processed FPS still require a measurement report from the target phone.
+On the selected 60-second-per-recording cache, the **three-frame hand-guided** model reached **0.734 held-out test onset F1** at ±100 ms; the **single-frame visual** model reached **0.726**. These are offline results with validation-selected thresholds and are not measurements of on-device note accuracy. The complete four-model comparison, pitch coverage, and evaluation limits are in [progress.md](progress.md). Android hand and processed FPS still require a measurement report from the target phone.
 
 Dataset: [PianoVAM v1.2](https://huggingface.co/datasets/PianoVAM/PianoVAM_v1), Kim et al., ISMIR 2025, **CC BY-NC 4.0**. Source videos and derived models require rights appropriate to their use.

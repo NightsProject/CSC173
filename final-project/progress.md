@@ -15,7 +15,7 @@ Piano Vision reads the **entire 88-key keyboard** from a silent overhead camera.
 | Hand input | With `--hands`, the model receives an 89-element vector: proximity to each of 88 keys plus a hand-present flag. The Android app uses CPU MediaPipe landmarks for the same hint and can require a recent nearby fingertip before accepting a press. |
 | Live Android app | A full-screen CameraX rear-camera view with automatic alignment or four-corner manual calibration, translucent controls, independently toggled timeline, active key labels, and colored hand skeletons/fingertips. It accepts **three-frame** visual or hand-guided models and matching thresholds, and manages imported models locally. |
 | Output and measurement | **Record/Stop** captures note events; exports raw JSON or quantized MusicXML. The measurement panel and JSON export report delivered camera, hand-tracking, and processed FPS, inference latency, and analysis latency. The app does not perform live accuracy scoring against ground truth. |
-| Demo | [Android live-camera recording](https://drive.google.com/file/d/1VVebMFJetGteDB_Yo2DiW9zm1OqLzs1I/view?usp=drivesdk) and a separate [offline Python replay utility](demo.md). The replay is not an APK capture. |
+| Demo | [Android live-camera recording](https://drive.google.com/file/d/1VVebMFJetGteDB_Yo2DiW9zm1OqLzs1I/view?usp=drivesdk) and a separate [offline Python replay utility](docs/demo.md). The replay is not an APK capture. |
 
 The app uses a **three-frame** `frames [1,3,80,624]` input and optional `fingertips [1,89]`, returning `logits [1,88]`. The one-frame models are evaluated offline; the Android importer requires the three-frame shape. The app does not import video or capture the screen.
 
