@@ -1,15 +1,14 @@
 # Train Piano Vision locally
 
 For the code-level explanation of every stage, its purpose, data shapes,
-evaluation rules, and troubleshooting, read the [complete training guide](TRAINING_GUIDE.md).
+evaluation rules, and troubleshooting, read the [complete training guide](training-guide.md).
 
 This pipeline reads **only** the prepared cache and current `manifest.json` from
 `PianoVision/data/`. It does not fetch videos, TSV labels, or metadata. Prepare
 those with [`scripts/prepare_dataset.py`](../scripts/prepare_dataset.py) first.
-The notebook remains a separate, standalone Colab pipeline; the model,
-training, validation, test matching, and ONNX checks here are extracted from it.
+The local `uv` project is the training and export pipeline for this repository.
 
-Run from the **repository root** with [uv](https://docs.astral.sh/uv/):
+Run from the **`final-project/` directory** with [uv](https://docs.astral.sh/uv/):
 
 ```bash
 uv run --project training --extra prepare python scripts/prepare_dataset.py --mode cache --train 30 --valid 5 --test 5 --fps 30 --seconds 120
@@ -76,12 +75,12 @@ Compare its **test onset F1 and recall** with the visual baseline before using
 `keynet_hands_3.onnx` and `keynet_hands_3.json` in Android. The app runs
 MediaPipe on live camera frames and supplies the same 89 hints.
 MediaPipe detection adds per-frame cost, so compare the app's analysis FPS.
-The standalone Colab notebook continues to use its own visual baseline.
+The visual baseline is trained locally by omitting `--hands`.
 
 ### Repair an incomplete cache
 
 If training reports an incomplete or corrupt `.npy`, note the printed file path.
-Run the repair command from the repository root:
+Run the repair command from the `final-project/` directory:
 
 ```bash
 uv run --project training --extra prepare python scripts/prepare_dataset.py --repair-existing

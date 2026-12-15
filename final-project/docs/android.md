@@ -2,11 +2,11 @@
 
 This guide describes the Android application as implemented in the repository. It is a live-camera, silent-piano transcriber for a top-down view of an 88-key keyboard. The application does not listen to audio, import video, or capture the screen. It draws key and hand overlays, records note events, and exports MusicXML or JSON.
 
-The app is a companion to the [training guide](../training/TRAINING_GUIDE.md). Training runs on a separate computer; Android loads the exported ONNX model and its matching JSON settings. The APK does **not** contain a trained key model. It does contain the MediaPipe hand-landmarker task.
+The app is a companion to the [training guide](training-guide.md). Training runs on a separate computer; Android loads the exported ONNX model and its matching JSON settings. The APK does **not** contain a trained key model. It does contain the MediaPipe hand-landmarker task.
 
 ## 1. Quick start
 
-1. Install a test APK from the repository's GitHub Releases, or build it as described below. Allow camera access. The app opens in landscape with a full-screen live camera.
+1. Build and install a test APK as described below. Allow camera access. The app opens in landscape with a full-screen live camera.
 2. Open **Models → Import model** and select a *three-frame* exported ONNX model: typically `keynet_3.onnx` or `keynet_hands_3.onnx`.
 3. Open **Settings → Import active model thresholds (.json)** and select the corresponding `keynet_3.json` or `keynet_hands_3.json`. Importing the ONNX file alone initially assigns generic thresholds (0.55/0.35), which are not the training-selected values.
 4. Position the camera above the entire keyboard with keys visible. Choose **Auto align**, inspect the 88-key overlay, and use **Mark corners** if the alignment is wrong. Manual taps must be **left top → right top → right bottom → left bottom** in the *image*, not the physical room.
@@ -80,7 +80,7 @@ The build downloads `hand_landmarker.task` into app assets and verifies its pinn
 - `android/app/build/outputs/apk/debug/app-debug.apk`
 - `android/app/build/outputs/apk/release/app-release.apk`
 
-The source repository's root-level CI workflow runs Android unit tests and both builds after a push, then publishes APKs as a private pre-release. This copy under `CSC173/final-project/` does not register that workflow with GitHub Actions. Its release-mode test APK is signed using the CI debug key and is intended for performance comparison, not store publication. A different signing key may require uninstalling the earlier APK before installation, which removes its app-private saved models.
+The project can be built and tested locally with Gradle. APKs built with a debug key are for testing, not store publication. A different signing key may require uninstalling the earlier APK before installation, which removes its app-private saved models.
 
 The only Android runtime permission is camera. Saved ONNX models remain in app-private storage. MusicXML, raw note JSON, and performance reports are written to locations chosen through Android's document picker. There is no audio permission or upload path.
 

@@ -25,7 +25,7 @@ Audio-based transcription cannot use a piano performance recorded without usable
 - **Source:** [PianoVAM v1.2](https://huggingface.co/datasets/PianoVAM/PianoVAM_v1), synchronized overhead piano videos, physical key annotations, and four keyboard corner points in metadata. Its **CC BY-NC 4.0** conditions apply.
 - **Selection:** Use standard train and extended-train recordings for training, and the canonical validation and test splits for evaluation. Exclude special blurry and four-hands recordings. Preparation can use all standard recordings or configurable counts and duration per recording. Keep every recording wholly within one split.
 - **Labels and preprocessing:** Derive independent pressed states for all 88 pitches from note onset and physical release (`key_offset`). Rectify the keyboard using four corners, sample normally at **30 fps**, and cache each frame as one **624 × 80** whole-keyboard grayscale image. Report positive-key counts, onset agreement, and absent pitches for each split.
-- **Storage:** A local download/cache script reuses existing MP4, TSV, and metadata files. The standalone Colab notebook can consume an uploaded cache from Google Drive or prepare its own. Dataset video, cached arrays, and model weights are excluded from GitHub.
+- **Storage:** A local download/cache script reuses existing MP4, TSV, and metadata files. Dataset video, cached arrays, and model weights are excluded from GitHub.
 
 ## 5. Technical Approach
 
@@ -39,7 +39,7 @@ flowchart TD
 ```
 
 - **Model:** A compact PyTorch model shares features across keys and samples two local 3 × 3 regions per key from the full image. The temporal variant uses only the current and two previous frames. An optional hand-guided model adds an 89-value fingertip input based on MediaPipe tracks. Compare it with the visual baseline on matched recordings.
-- **Training and export:** Run the standalone T4 Colab notebook or the `uv` local training pipeline on an available GPU. Stop on validation onset F1 with patience rather than a fixed epoch count, select decoding thresholds on validation, evaluate test once per model, and export/verify ONNX. The phone imports the trained model and matching threshold JSON.
+- **Training and export:** Run the `uv` local training pipeline on an available GPU. Stop on validation onset F1 with patience rather than a fixed epoch count, select decoding thresholds on validation, evaluate test once per model, and export/verify ONNX. The phone imports the trained model and matching threshold JSON.
 - **Android input:** The live rear-camera app rectifies the full keyboard, offers auto alignment or manual corner marking, and draws hand skeletons and active notes. It shows measured FPS without forcing a camera frame rate. Video-file import and screen capture are outside the current app scope.
 - **Output and evaluation:** Preserve raw note times in JSON. Quantize a separate score using the chosen tempo and meter and write MusicXML. Evaluate by held-out recording with event F1 at ±100 ms, matched-note duration error, and pitch coverage. Benchmark phone camera, hand detector, and completed processing separately.
 - **Related work:** [V2N](https://github.com/yonghyunk1m/V2N) studies transcription from piano video. This project emphasizes a full-keyboard causal comparison, an optional hand cue, and a live Android workflow with editable output.

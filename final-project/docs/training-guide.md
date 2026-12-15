@@ -1,6 +1,6 @@
 # Piano Vision training pipeline: code and rationale
 
-This guide explains the **local `uv` pipeline as implemented in this repository**. It follows a recording from PianoVAM source files to a prepared cache, PyTorch training, event-based evaluation, ONNX export, and Android import. For short commands see [README.md](README.md). The [Colab notebook](../colab/Train_PianoVision_T4.ipynb) is a separate standalone implementation; changing one pipeline does not automatically change the other.
+This guide explains the **local `uv` pipeline as implemented in this repository**. It follows a recording from PianoVAM source files to a prepared cache, PyTorch training, event-based evaluation, ONNX export, and Android import. For short commands see the [training quick start](training.md).
 
 ## 1. What is being learned?
 
@@ -24,19 +24,19 @@ The hand hint is 88 fingertip-to-key proximity values plus one hand-present valu
 | File | Main code | What it does and why |
 | --- | --- | --- |
 | [`scripts/prepare_dataset.py`](../scripts/prepare_dataset.py) | `select_rows`, `prepare_one`, `repair_existing_cache` | Downloads reusable sources, preserves official recording splits, rectifies video, and creates labeled arrays. Preparation is separate from fitting so experiments can reuse the same cache. |
-| [`training/pianovision/prepare_hands.py`](pianovision/prepare_hands.py) | `sampled_hints`, `prepare_hand_cache` | Streams large PianoVAM Handskeleton JSON, aligns landmarks to sampled frames, writes `fingertips.npy`. It does not decode the video again. |
-| [`training/pianovision/hands.py`](pianovision/hands.py) | `key_boxes`, `fingertip_prior` | Defines the 88 key regions and converts five fingertips per detected hand into a 89-value hint. Geometry is shared by hand-cache preparation and model code. |
-| [`training/prepare_hands.py`](prepare_hands.py) | CLI wrapper | Adds or repairs hand hints for an existing manifest. |
-| [`training/run.py`](run.py) | `validate_cache`, `run`, `parse_args` | Checks inputs, selects CPU/CUDA, runs experiments, picks final thresholds, evaluates test, exports ONNX, and writes reports. |
-| [`training/pianovision/pipeline.py`](pianovision/pipeline.py) | `KeyNet`, `RecordingDataset`, `fit`, `evaluate_cached`, `export_onnx_model` | Contains the actual model, data loader, optimization, event decoder, metrics, checkpoints, export checks, plots, and audit. |
-| [`training/pyproject.toml`](pyproject.toml) | `cpu`, `cu126`, `prepare` extras | Pins a compatible Python range and separates preparation packages from CPU and CUDA PyTorch/TorchVision wheels. `cpu` and `cu126` cannot be selected together. |
-| [`training/tests/`](tests/) and [`tests/`](../tests/) | Unit tests | Check hand geometry, training/export assumptions, and cache preparation without requiring the full dataset in CI. |
+| [`training/pianovision/prepare_hands.py`](../training/pianovision/prepare_hands.py) | `sampled_hints`, `prepare_hand_cache` | Streams large PianoVAM Handskeleton JSON, aligns landmarks to sampled frames, writes `fingertips.npy`. It does not decode the video again. |
+| [`training/pianovision/hands.py`](../training/pianovision/hands.py) | `key_boxes`, `fingertip_prior` | Defines the 88 key regions and converts five fingertips per detected hand into a 89-value hint. Geometry is shared by hand-cache preparation and model code. |
+| [`training/prepare_hands.py`](../training/prepare_hands.py) | CLI wrapper | Adds or repairs hand hints for an existing manifest. |
+| [`training/run.py`](../training/run.py) | `validate_cache`, `run`, `parse_args` | Checks inputs, selects CPU/CUDA, runs experiments, picks final thresholds, evaluates test, exports ONNX, and writes reports. |
+| [`training/pianovision/pipeline.py`](../training/pianovision/pipeline.py) | `KeyNet`, `RecordingDataset`, `fit`, `evaluate_cached`, `export_onnx_model` | Contains the actual model, data loader, optimization, event decoder, metrics, checkpoints, export checks, plots, and audit. |
+| [`training/pyproject.toml`](../training/pyproject.toml) | `cpu`, `cu126`, `prepare` extras | Pins a compatible Python range and separates preparation packages from CPU and CUDA PyTorch/TorchVision wheels. `cpu` and `cu126` cannot be selected together. |
+| [`training/tests/`](../training/tests/) and [`tests/`](../tests/) | Unit tests | Check hand geometry, training/export assumptions, and cache preparation without requiring the full dataset in CI. |
 
-The notebook and local code share the intended representation, decoding, and evaluation rules. When changing geometry, thresholds, or ONNX I/O, review both implementations and the Android consumer.
+When changing geometry, thresholds, or ONNX inputs, verify the training pipeline and Android consumer together.
 
 ## 3. A complete run
 
-Run these commands **from the repository root**. Use Python 3.11 or 3.12 and [uv](https://docs.astral.sh/uv/). A compatible NVIDIA driver is needed for the `cu126` extra.
+Run these commands **from the `final-project/` directory**. Use Python 3.11 or 3.12 and [uv](https://docs.astral.sh/uv/). A compatible NVIDIA driver is needed for the `cu126` extra.
 
 ### Step 1: Inspect the available standard recordings
 

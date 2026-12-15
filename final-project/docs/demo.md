@@ -9,7 +9,7 @@ Its sample FPS is the video's sampling rate, not the Android detector's speed.
 Provide the source MP4, model, matching JSON, hand task, and the keyboard
 corners in source-video pixels (LT, RT, RB, LB). When available use PianoVAM's
 `metadata.json` corner values; otherwise document approximate visual corners.
-Run from the repository root:
+Run from the `final-project/` directory:
 
 ```bash
 uv run --project demo python demo/replay.py \
@@ -26,7 +26,7 @@ The hand task can be extracted from a release APK with
 `unzip -p app-release.apk assets/hand_landmarker.task > hand_landmarker.task`.
 The script produces an MP4 without audio plus a JSON file with detected note
 events. For a true Android app recording, follow the
-[Android guide](../android/ANDROID_GUIDE.md#8-how-to-capture-an-honest-app-demo).
+[Android guide](android.md#8-how-to-capture-an-honest-app-demo).
 For broad browser playback, convert the generated MP4 with FFmpeg:
 
 ```bash
