@@ -1,45 +1,69 @@
-# Piano Vision — progress report
+# CSC173 Deep Computer Vision Project Progress Report
 
-**Course:** CSC173 Deep Computer Vision  
-**Student:** Bobeth Jr. B. Maghuyop (2023-0246)  
-**Updated:** 15 December 2026
+**Student:** Bobeth Jr. B. Maghuyop, 2023-0246  
+**Date:** 15 December 2026  
+**Repository:** [NightsProject/CSC173 — final-project](https://github.com/NightsProject/CSC173/tree/piano-vision-final-project/final-project)
 
-## Current implementation
+## 📊 Current Status
 
-Piano Vision reads the **entire 88-key keyboard** from a silent overhead camera. The app straightens the keyboard into one **624 × 80** grayscale image and sends the current and two preceding frames to an ONNX key-state model. Its output covers MIDI pitches **21–108**. On/off hysteresis converts 88 probabilities into notes; recording captures event timestamps and left/right/unknown hand attribution. The microphone is unused.
+| Milestone | Status | Notes |
+| --- | --- | --- |
+| Dataset Preparation | ✅ Completed | Local preparation and cache repair work; recorded experiment used 99 standard PianoVAM recordings, up to 60 seconds each at 30 fps. Sources and prepared arrays are kept off GitHub. |
+| Initial Training | ✅ Completed | Visual one- and three-frame models trained through the local `uv` pipeline with validation onset-F1 early stopping. |
+| Baseline Evaluation | ✅ Completed | Visual one-frame held-out test onset F1: **0.726** at ±100 ms. |
+| Model Fine-tuning / Hand Guidance | ✅ Completed | One- and three-frame hand-guided variants trained and evaluated; best reported test F1: **0.734** for three frames with hand hints. |
+| Android Live-Camera App | ✅ Implemented | Three-frame ONNX inference, camera calibration, hand skeletons, note timeline, recording, and JSON/MusicXML export. |
+| On-Device Performance and Accuracy | ⏳ Pending measurement | Demo shows about 30 camera FPS; hand FPS, processed FPS, latency report, and aligned phone note F1 have not been established for that build. |
 
-| Component | Implemented behavior |
-| --- | --- |
-| Dataset preparation | `scripts/prepare_dataset.py` downloads PianoVAM MP4s, TSV note labels, four metadata corner points, and optional Handskeleton JSON. It selects counts per split, seconds per recording, and sample FPS; reuses valid sources and caches; and repairs selected damaged recordings. Standard train plus extended-train recordings form the training pool. Validation/test recordings stay separate; special blurry and four-hands recordings are excluded. |
-| Training | The local `training/` project runs with `uv`, selects CUDA when available, and reads the existing `PianoVision/data/` cache. It audits labels, trains one- and three-frame visual or hand-guided models, stops on validation onset F1 with patience 3, selects thresholds on validation, evaluates held-out test recordings, and exports verified ONNX and settings JSON. Checkpoints can resume; `--fresh` archives previous outputs. |
-| Hand input | With `--hands`, the model receives an 89-element vector: proximity to each of 88 keys plus a hand-present flag. The Android app uses CPU MediaPipe landmarks for the same hint and can require a recent nearby fingertip before accepting a press. |
-| Live Android app | A full-screen CameraX rear-camera view with automatic alignment or four-corner manual calibration, translucent controls, independently toggled timeline, active key labels, and colored hand skeletons/fingertips. It accepts **three-frame** visual or hand-guided models and matching thresholds, and manages imported models locally. |
-| Output and measurement | **Record/Stop** captures note events; exports raw JSON or quantized MusicXML. The measurement panel and JSON export report delivered camera, hand-tracking, and processed FPS, inference latency, and analysis latency. The app does not perform live accuracy scoring against ground truth. |
-| Demo | [Android live-camera recording](https://drive.google.com/file/d/1VVebMFJetGteDB_Yo2DiW9zm1OqLzs1I/view?usp=drivesdk) and a separate [offline Python replay utility](docs/demo.md). The replay is not an APK capture. |
+The repository's `training/` directory is the training path for this course copy. The Android app accepts **three-frame** visual or hand-guided exports. The one-frame models are offline comparison baselines.
 
-The app uses a **three-frame** `frames [1,3,80,624]` input and optional `fingertips [1,89]`, returning `logits [1,88]`. The one-frame models are evaluated offline; the Android importer requires the three-frame shape. The app does not import video or capture the screen.
+## 1. Dataset Progress
 
-## Offline held-out evaluation
+- **Source and selection:** [PianoVAM v1.2](https://huggingface.co/datasets/PianoVAM/PianoVAM_v1), standard train and extended-train recordings plus canonical validation and test recordings; special blurry and four-hands recordings excluded.
+- **Total sampled frames in the recorded experiment:** **175,959** from **99 recordings**, using up to 60 seconds per recording at 30 fps. The reported local cache occupied about **8.3 GB**.
+- **Train/Val/Test split:** **81 / 9 / 9 recordings**, disjoint by recording ID.
+- **Classes implemented:** 88 independent pressed/not-pressed key states for MIDI 21–108, including simultaneous notes. The hand-guided model also accepts 88 fingertip proximity values and one hand-presence value.
+- **Preprocessing applied:** Four keyboard corner points from metadata rectify a video frame to one **624 × 80 grayscale** keyboard image. TSV onset and physical release times supply key-state labels. Optional PianoVAM hand landmarks are sampled into `fingertips.npy`.
+- **Reusability:** `scripts/prepare_dataset.py` lets the user choose recording counts, duration and FPS; it skips valid downloaded MP4, TSV, metadata and optional landmark files. `--repair-existing` rebuilds incomplete selected caches.
 
-The recorded run used **99 standard PianoVAM recordings**: 81 train, 9 validation, and 9 test, with up to **60 seconds at 30 sampled FPS** per recording. It produced **175,959 sampled frames**. Each test recording was held out from training. Thresholds were selected on validation and applied unchanged to test. The table records the results saved by the 12 December runs in `PianoVision/models/metrics.json`; it is not an Android accuracy measurement.
+**Sample data preview:** The audit code writes `PianoVision/models/cache_audit.png` during a local run. The generated image and dataset files are not committed to GitHub.
 
-| Model | Test onset precision | Recall | F1 (±100 ms) | Mean matched duration error | Test pitches represented |
+## 2. Training Progress
+
+The local [training pipeline](docs/training-guide.md) selects CUDA if available, uses AdamW with a positive-key weighted binary cross-entropy loss, and stops when validation **event onset F1** stops improving (default patience 3). It chooses final press/release thresholds on validation and evaluates the held-out test recordings without adjusting them on test. A fresh run can archive earlier outputs; compatible checkpoints resume.
+
+**Training curves:** A run writes `PianoVision/models/loss_curves.png` and `metrics.json` locally. The curve image and checkpoints are not stored in this repository.
+
+**Current metrics:** These results come from the documented 12 December 60-second-per-recording run. “Best validation F1” is the checkpoint-selection score; the test columns use validation-selected thresholds. The validation and test values are different evaluations.
+
+| Model | Best epoch | Best validation onset F1 | Test precision | Test recall | Test onset F1 (±100 ms) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Single frame, visual | 0.771 | 0.686 | 0.726 | 51 ms | 69/88 |
-| Three frames, visual | 0.753 | 0.671 | 0.710 | 57 ms | 69/88 |
-| Single frame, hand-guided | 0.727 | 0.734 | 0.731 | 60 ms | 69/88 |
-| Three frames, hand-guided | 0.773 | 0.698 | **0.734** | 65 ms | 69/88 |
+| One frame, visual | 3 | 0.643 | 0.771 | 0.686 | 0.726 |
+| Three frames, visual | 2 | 0.611 | 0.753 | 0.671 | 0.710 |
+| One frame, hand-guided | 8 | 0.633 | 0.727 | 0.734 | 0.731 |
+| Three frames, hand-guided | 10 | 0.624 | 0.773 | 0.698 | **0.734** |
 
-Adding the fingertip hint raised three-frame test F1 from **0.710 to 0.734** on this run. The hand-guided three-frame and single-frame scores differ by **0.003**, so the result does not establish a consistent temporal advantage. **Nineteen pitches were absent from these test excerpts** and were not assessed. None of the four models met the proposed **0.75 onset-F1** target on this selection.
+Test pitch coverage was **69/88** for every row; 19 pitches did not occur in those test excerpts. Mean matched-note duration errors were 51, 57, 60 and 65 ms in table order. The proposed 0.75 onset-F1 target was not reached on this selection.
 
-## Android observations and evidence limits
+The [2 min 27 s Android recording](https://drive.google.com/file/d/1VVebMFJetGteDB_Yo2DiW9zm1OqLzs1I/view?usp=drivesdk) demonstrates the current live app. Its roughly 30 FPS toolbar figure is for **camera frames**, not completed hand detection or note processing. The clip has no exported device measurement report or synchronized ground truth, so no phone F1 is claimed.
 
-The [2 min 27 s live-camera recording](https://drive.google.com/file/d/1VVebMFJetGteDB_Yo2DiW9zm1OqLzs1I/view?usp=drivesdk) shows calibration, two colored hand skeletons, active keys, recording, and left/right timeline lanes. Its toolbar reads about **30 camera FPS**. No exported measurement JSON or synchronized ground-truth annotation accompanies that clip, so **hand FPS, completed processing FPS, latency, and on-device note F1 have not been established for that run**. The visible skeleton may be held briefly after a missed MediaPipe result; a held drawing is not a new detection.
+## 3. Challenges Encountered & Solutions
 
-The current app exposes ONNX XNNPACK, NNAPI (Android 10+), and CPU choices with CPU fallback. MediaPipe hand tracking itself runs on CPU, in video mode, using a cropped area around the keyboard; the app lets the user select hand input width and camera analysis resolution. The camera rate is displayed, not forced.
+| Issue | Status | Resolution or remaining evidence |
+| --- | --- | --- |
+| Incomplete local `.npy` cache files | ✅ Addressed in code | Manifest and file checks detect damaged recordings; `--repair-existing` rebuilds affected selected caches from reusable source files. |
+| False positives away from detected fingertips | ✅ Gate implemented | The hand-guided Android path can require a recent nearby fingertip. Hand-tracking misses still affect the hint and may hide real notes. |
+| Hand detection flicker and motion delay | ✅ Mitigation implemented; ⏳ speed unmeasured | CPU MediaPipe uses a cropped playing area and briefly retains the last visible skeleton. The retention does not increase true detector FPS; an exported report is needed. |
+| Missing test pitches | ⏳ Coverage limit | Nineteen pitches were absent from the short test excerpts. They cannot be counted as evaluated; further recordings must contain them. |
+| Live Android accuracy | ⏳ Pending | Export notes from a filmed performance and align them with ground-truth events from that same performance before calculating phone F1. |
 
-## Remaining measurements
+## 4. Next Steps (Before Final Submission)
 
-- Export a measurement JSON from the current APK on the target phone and record the camera, hand, and completed processing rates alongside latency, model, build type, input width, and resolution.
-- For on-device accuracy, align exported note events to ground truth from the **same recorded performance** and compute same-pitch onset matching offline. No on-device F1 is claimed yet.
-- Evaluate absent pitches with recordings that actually contain them. Glare, blur, occlusion, lost fingertip tracks, and uncertain keyboard alignment remain practical limits. The score does not infer pedal or velocity.
+- [x] Prepare a local reusable cache, train visual and hand-guided variants, and evaluate on held-out recordings.
+- [x] Implement live camera transcription, model import, hand overlays, recording, and MusicXML/JSON export.
+- [x] Record an Android live-camera demo and document the difference between camera FPS and completed processing FPS.
+- [ ] Export a measurement JSON from the current APK and target phone for camera, hand, and processed FPS plus inference and total-analysis latency.
+- [ ] Match Android-exported note events with synchronized ground truth from the **same** performance and report on-device onset precision, recall, and F1.
+- [ ] Test recordings that actually contain the 19 absent pitches and update the coverage analysis.
+
+The app does not use the microphone, import video, or capture the screen. See the [README](README.md) for installation, methodology, references, and the demo link.
