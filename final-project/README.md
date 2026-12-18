@@ -35,7 +35,7 @@ Audio transcription cannot recover notes from a performance whose audio is absen
 3. Run a three-frame model in a live Android camera app, display key and hand overlays, and record note events.
 4. Export raw event JSON and editable MusicXML, and measure camera, hand-tracking, and completed-processing rates separately.
 
-[Watch the live-camera demonstration](https://drive.google.com/file/d/1VVebMFJetGteDB_Yo2DiW9zm1OqLzs1I/view?usp=drivesdk). See the [project proposal](proposal.md) and [progress report](progress.md).
+[Watch the presentation + demo](https://youtu.be/6Gi7OL9IWQs) or the [standalone Android live-camera recording](https://drive.google.com/file/d/1VVebMFJetGteDB_Yo2DiW9zm1OqLzs1I/view?usp=drivesdk). See the [project proposal](proposal.md) and [progress report](progress.md).
 
 ## Related Work
 
@@ -107,7 +107,9 @@ The held-out test set contains nine recordings not used for fitting. Onset match
 
 The run writes `PianoVision/models/metrics.json`, `loss_curves.png`, and `cache_audit.png` locally. They are not included in this repository. These offline figures do not measure live-phone accuracy or speed; the 0.75 onset-F1 project target was not met on this selection.
 
-### Demo
+### Presentation + Demo
+
+[Watch the project presentation + demo](https://youtu.be/6Gi7OL9IWQs).
 
 [Android screen recording, 2 min 27 s](https://drive.google.com/file/d/1VVebMFJetGteDB_Yo2DiW9zm1OqLzs1I/view?usp=drivesdk): live camera, calibration, two hand skeletons, key overlays, recording, and left/right note timeline. It shows about 30 **camera** FPS, without a hand-FPS or processed-FPS report. The [offline replay utility](docs/demo.md) renders a separate labeled visualization from a PianoVAM MP4; it is not an APK recording.
 
