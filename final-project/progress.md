@@ -45,7 +45,7 @@ The local [training pipeline](docs/training-guide.md) selects CUDA if available,
 
 Test pitch coverage was **69/88** for every row; 19 pitches did not occur in those test excerpts. Mean matched-note duration errors were 51, 57, 60 and 65 ms in table order. The proposed 0.75 onset-F1 target was not reached on this selection.
 
-The [2 min 27 s Android recording](https://drive.google.com/file/d/1VVebMFJetGteDB_Yo2DiW9zm1OqLzs1I/view?usp=drivesdk) demonstrates the current live app. Its roughly 30 FPS toolbar figure is for **camera frames**, not completed hand detection or note processing. The clip has no exported device measurement report or synchronized ground truth, so no phone F1 is claimed.
+The [project presentation + demo](https://youtu.be/6Gi7OL9IWQs) accompanies the [2 min 27 s Android recording](https://drive.google.com/file/d/1VVebMFJetGteDB_Yo2DiW9zm1OqLzs1I/view?usp=drivesdk) of the current live app. The recording's roughly 30 FPS toolbar figure is for **camera frames**, not completed hand detection or note processing. The clip has no exported device measurement report or synchronized ground truth, so no phone F1 is claimed.
 
 ## 3. Challenges Encountered & Solutions
 
