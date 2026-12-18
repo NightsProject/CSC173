@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <h1>Extreme Text Summarization</h1>
+    <p class="hero-subtitle">Condense text under a maximum word-count budget.</p>
+</section>
+
+<form id="summarize-form" class="summarize-form" novalidate>
+    <section class="form-section">
+        <label for="source-text" class="section-label">SOURCE TEXT</label>
+        <div class="editor-wrapper">
+            <textarea
+                id="source-text"
+                name="source_text"
+                placeholder="Paste or type the text to summarize..."
+                rows="12"
+                required
+                aria-describedby="source-word-count source-hint"
+            ></textarea>
+        </div>
+        <div class="editor-footer">
+            <span id="source-word-count" class="word-count">Source words: 0</span>
+            <button type="button" id="clear-btn" class="btn btn-secondary">Clear</button>
+        </div>
+        <p id="source-hint" class="form-hidden" aria-live="polite"></p>
+    </section>
+
+    <section class="form-section">
+        <label class="section-label">GENERATION MODE</label>
+        <p class="form-hint">Generate results for all three maximum summary lengths: 10%, 20%, and 30%.</p>
+    </section>
+
+    <section class="form-section">
+        <label class="section-label">GENERATION MODE</label>
+        <div class="model-mode-selector" role="radiogroup" aria-label="Generation mode">
+            <label class="mode-btn">
+                <input type="radio" name="generation_mode" value="single" checked>
+                <span>Single model</span>
+            </label>
+            <label class="mode-btn">
+                <input type="radio" name="generation_mode" value="all">
+                <span>Generate all models</span>
+            </label>
+        </div>
+        <div id="single-model-selector" class="model-selector">
+            <label class="section-label" for="single-model-select">Select model</label>
+            <select id="single-model-select" name="model_id" aria-label="Select model for single-model mode">
+                <option value="" disabled selected>Loading models…</option>
+            </select>
+        </div>
+        <p class="form-hint">Each mode generates summaries at 10%, 20%, and 30% maximum compression.</p>
+    </section>
+
+    <section id="generation-progress" class="generation-progress" aria-live="polite" hidden>
+        <div class="progress-label-row">
+            <span id="progress-label">Preparing summaries…</span>
+            <span id="progress-value">0%</span>
+        </div>
+        <progress id="progress-bar" max="100" value="0" aria-label="Summary generation progress">0%</progress>
+    </section>
+
+    <p id="generation-error" class="generation-error" role="alert" hidden></p>
+
+
+    <button type="submit" id="generate-btn" class="btn btn-primary btn-full">
+        <span class="btn-text">Generate all summaries</span>
+        <span class="btn-loading" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            Generating…
+        </span>
+    </button>
+</form>
+
+<section id="results" class="results-section" hidden>
+    <h2>RESULTS</h2>
+    <div id="results-grid" class="results-grid"></div>
+    <section class="compression-table-section" aria-labelledby="compression-table-heading">
+        <h3 id="compression-table-heading">Compression summary</h3>
+        <div class="table-scroll">
+            <table id="compression-summary-table" class="metrics-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Model</th>
+                        <th scope="col">Source length</th>
+                        <th scope="col">Maximum</th>
+                        <th scope="col">Target words</th>
+                        <th scope="col">Summary words</th>
+                        <th scope="col">Actual compression</th>
+                        <th scope="col">Within cap</th>
+                        <th scope="col">Time</th>
+                    </tr>
+                </thead>
+                <tbody id="compression-summary-body"></tbody>
+            </table>
+        </div>
+        <div class="mobile-compression-cards" id="mobile-compression-cards" aria-live="polite"></div>
+    </section>
+    <p class="methodology-note" id="methodology-note">
+        Each percentage is a <strong>maximum</strong>. Actual compression ratio is shown per result.
+        Outputs exceeding the cap are flagged. This demo does not guarantee factual correctness.
+    </p>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Inline config for JS
+    window.ESS_ENZA_CONFIG = {
+        apiSummarize: '{{ url_for("summarize") }}',
+        apiCompare: '{{ url_for("compare") }}',
+    };
+</script>
+{% endblock %}
